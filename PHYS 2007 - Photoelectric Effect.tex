@@ -1,0 +1,231 @@
+
+\documentclass[12pt,letterpaper]{article}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{geometry}
+\usepackage{hyperref}
+
+\usepackage{listings}
+\usepackage{xcolor}
+
+\usepackage{pdfpages}
+
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray},
+    stringstyle=\color{orange},
+    breaklines=true,
+    frame=single
+}
+
+% Page margins
+\geometry{margin=1in}
+
+\begin{document}
+% Document information
+\begin{titlepage}
+    \centering
+    \vspace*{3cm}
+
+    {\Huge\bfseries Photoelectric Effect\par}
+
+    \vspace{2cm}
+
+    {\Large Son Thanh Truong\par}
+    {\Large Student ID: 100972716\par}
+    \vspace{0.5cm}
+    {\large Carleton University\par}
+    {\large PHYS 2007\par}
+    {\large Lab Section: C\par}
+    {\large Lab Partner: William Pender\par}
+    {\large Date of Report Submission: \today\par}
+    
+    
+    \vfill
+
+    {\large \today\par}
+\end{titlepage}
+
+
+
+
+\section{Introduction}
+
+
+
+\section{Experimental Setup}
+\section{Observations}
+\section{Data Analysis}
+\subsection{The Stopping Potential}
+The Stopping Potential was measured by first gathering the
+data of the relationship between the voltage and the current
+from the apparatus. Then the data was graphed and a quadratic
+fit was applied. Using the parameters of the fit, the Stopping
+Potential was determined. This was then repeated for a total of 4 times
+while changing the filter that gave four different wavelengths of light.
+
+The results of the data from the use of those four wavelengths
+in combination with the quadratic fit $$f = A(x-V_s)^2 + B$$, 
+the Stopping Potential $$V_s$$ was determined for each wavelength.
+The variable $V_s$ was determined using python's curve-fit() function:
+\begin{lstlisting}
+def P(x, V_s, A, B):
+    return A*(x-V_s)**2 + B
+
+popt, pcov = curve_fit(P, Vdata, Idata, p0 = [1, 1, 1])
+\end{lstlisting}
+
+Here are the results for those calculation:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{StoppingPotential1.pdf}
+    \caption{Photocurrent as a function of bias voltage
+    for a wavelength of 407.78 nm.}
+    \label{fig:graph1}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{StoppingPotential2.pdf}
+    \caption{Photocurrent as a function of bias voltage
+    for a wavelength of 438 nm.}
+    \label{fig:graph1}
+\end{figure}\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{StoppingPotential3.pdf}
+    \caption{Photocurrent as a function of bias voltage
+    for a wavelength of 548 nm.}
+    \label{fig:graph1}
+\end{figure}\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{StoppingPotential4.pdf}
+    \caption{Photocurrent as a function of bias voltage
+    for a wavelength of 580 nm.}
+    \label{fig:graph1}
+\end{figure}
+
+\subsection{Conversions}
+Wavelengths of the light were converted to frequencies to
+prepare for the subsequent linear fit.
+
+\begin{lstlisting}
+#the speed of light...
+c = 2.998e8
+
+# Wavelengths in nanometres
+wavelengths = np.array([407.78, 435.83, 546.07, 576.96])
+
+# Converting to metres
+wavelengths_m = wavelengths * 1e-9
+
+# Calculating frequencies
+frequencies = c / wavelengths_m
+
+print(frequencies)
+\end{lstlisting}
+
+The results: [7.35200353e+14 6.87882890e+14 5.49013863e+14 5.19620078e+14]
+
+\subsection{The Final Quantities}
+In this part, the final quantities were determined by using
+the linear equation:
+\begin{equation}
+    Y = mX + b
+\end{equation}
+
+The linear equation fitted the four stopping voltages from
+the four wavelengths and thus frequencies of light. After
+fitting, here is the resulting graph:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{LinearFit.pdf}
+    \caption{Stopping potential as a function of frequency of light.}
+    \label{fig:linearfit}
+\end{figure}
+
+After some simple algebra, the final results are below:
+
+\begin{lstlisting}
+M_final = popt[0]
+B_final = popt[1]
+
+e = 1.602176634e-19
+
+#Planck's Constant...
+h = M_final * e
+#The Work Function...
+W = -B_final * e
+#The Cut-Off Frequency...
+f_0 = -B_final / M_final
+\end{lstlisting}
+
+Here are the Final Results from that fit:
+Planck's constant: 3.990e-34 J s
+Work function: 1.210e-19 J
+Work function: 0.755 eV
+Cut-off frequency: 3.033e+14 Hz
+
+For the uncertainties we have this code:
+
+\begin{lstlisting}
+    m_error = np.sqrt(pcov[0, 0])
+b_error = np.sqrt(pcov[1, 1])
+
+h_error = e * m_error
+W_error = e * b_error
+
+#error propagation of the stopping potential
+#with a third covariance term due to m and b relating (from ChatGPT):
+f_0_error = np.sqrt(
+    (B_final / M_final**2)**2 * pcov[0, 0]
+    + (1 / M_final)**2 * pcov[1, 1]
+    - (2 * B_final / M_final**3) * pcov[0, 1]
+)
+\end{lstlisting}
+The uncertainties for the final quantities are then:
+ 
+Error on M:  2.0537e-16
+Error on B:  0.1293
+Error on h:  3.291e-35
+Error on W:  2.071e-20
+Error on Stopping Potential:  2.740e+13
+
+The results with the uncertainty:
+
+Here are the Final Results from that fit:
+Planck's constant: 3.990e-34 +/- 3.291e-34J s
+Work function: 1.210e-19 +/-2.071e-20 J
+Cut-off frequency: 3.033e+14 +/- 2.740e+13 Hz
+
+\subsection{Chi-Squared}
+For the Chi-Squared calculation, we have:
+
+\begin{lstlisting}
+#Chi Squared, from ChatGPT...
+#reduced_chi_squared = chi_squared/(N-p)
+V_fit = f_final(frequencies, A_final, B_final)
+
+chi_squared = np.sum(((V_final - V_fit) / V_errors)**2)
+reduced_chi_squared = chi_squared/(4-2)
+\end{lstlisting}
+
+The results were:
+The Chi Squared is : 16.06
+The Reduced Chi Squared is : 8.030
+
+
+\section{Discussion}
+\section{Excel/Jupyter Files}
+
+\includepdf[pages=-]{Photoelectric Effect.pdf}
+
+\includepdf[pages=-]{Photoelectric Effect Excel.pdf}
+
+
+\end{document}
